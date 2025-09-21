@@ -1,0 +1,164 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 600px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#facc15", "font": {"color": "#000000"}, "id": "Proposed Tax Policy", "label": "Proposed Tax Policy", "shape": "box", "size": 10, "type": "topic"}, {"color": "#fbbf24", "font": {"color": "#000000"}, "id": "C1", "label": "C1", "shape": "box", "size": 10, "type": "clause"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c0", "label": "Comment 0", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The new tax reforms are excellent and will benefit small businesses.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#fbbf24", "font": {"color": "#000000"}, "id": "C2", "label": "C2", "shape": "box", "size": 10, "type": "clause"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c1", "label": "Comment 1", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The documentation around the tax policy is confusing and poorly written.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#60a5fa", "font": {"color": "#000000"}, "id": "c2", "label": "Comment 2", "sentiment": "Neutral", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Good initiative overall but some details are missing.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Neutral", "type": "comment"}, {"color": "#fbbf24", "font": {"color": "#000000"}, "id": "C3", "label": "C3", "shape": "box", "size": 10, "type": "clause"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c3", "label": "Comment 3", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e This policy feels outdated and irrelevant to current challenges.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c4", "label": "Comment 4", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The tax rules are straightforward and useful.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c5", "label": "Comment 5", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Bad move this will hurt the middle class.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#60a5fa", "font": {"color": "#000000"}, "id": "c6", "label": "Comment 6", "sentiment": "Neutral", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Excellent clarity and transparency compared to older policies.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Neutral", "type": "comment"}, {"color": "#60a5fa", "font": {"color": "#000000"}, "id": "c7", "label": "Comment 7", "sentiment": "Neutral", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Neutral impact for me I don\u2019t see major benefits or drawbacks.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Neutral", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c8", "label": "Comment 8", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The tax submission portal is too slow and frustrating.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c9", "label": "Comment 9", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Positive step toward digital transformation in finance.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#facc15", "font": {"color": "#000000"}, "id": "Environmental Regulations", "label": "Environmental Regulations", "shape": "box", "size": 10, "type": "topic"}, {"color": "#facc15", "font": {"color": "#000000"}, "id": "Public Infrastructure Project", "label": "Public Infrastructure Project", "shape": "box", "size": 10, "type": "topic"}, {"color": "#facc15", "font": {"color": "#000000"}, "id": "Online Fee and Payment Services", "label": "Online Fee and Payment Services", "shape": "box", "size": 10, "type": "topic"}, {"color": "#facc15", "font": {"color": "#000000"}, "id": "Login Process", "label": "Login Process", "shape": "box", "size": 10, "type": "topic"}, {"color": "#facc15", "font": {"color": "#000000"}, "id": "System Maintenance", "label": "System Maintenance", "shape": "box", "size": 10, "type": "topic"}, {"color": "#93c5fd", "font": {"color": "#000000"}, "id": "SME", "label": "SME", "shape": "ellipse", "size": 10, "type": "user_group"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c15", "label": "Comment 15", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Great to see focus on renewable energy adoption.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c20", "label": "Comment 20", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The metro expansion project is excellent.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c28", "label": "Comment 28", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Great for commuters saves a lot of time.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c33", "label": "Comment 33", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The design is great and very user-friendly.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c39", "label": "Comment 39", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Overall a good improvement compared to before.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c43", "label": "Comment 43", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Quick and simple love the design.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c53", "label": "Comment 53", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Good communication about expected delays.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#93c5fd", "font": {"color": "#000000"}, "id": "Lawyer", "label": "Lawyer", "shape": "ellipse", "size": 10, "type": "user_group"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c12", "label": "Comment 12", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Bad enforcement industries will ignore this anyway.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c16", "label": "Comment 16", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The paperwork for compliance is terrible.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c27", "label": "Comment 27", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e A complete disaster in terms of planning.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c34", "label": "Comment 34", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e It is confusing and not transparent about charges.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c45", "label": "Comment 45", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Good to see two-factor authentication added.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c54", "label": "Comment 54", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The system was down longer than promised very poor.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#93c5fd", "font": {"color": "#000000"}, "id": "Citizen", "label": "Citizen", "shape": "ellipse", "size": 10, "type": "user_group"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c13", "label": "Comment 13", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Neutral stance I don\u2019t know how effective it will be.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c19", "label": "Comment 19", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Strongly support these regulations.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c21", "label": "Comment 21", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Delays and poor management make this a bad experience.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c23", "label": "Comment 23", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Good to see progress but construction noise is irritating.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c25", "label": "Comment 25", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e It is behind schedule again very disappointing.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c29", "label": "Comment 29", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Too expensive for the taxpayers.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c31", "label": "Comment 31", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Payment failures are too frequent very bad system.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c35", "label": "Comment 35", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The new interface is amazing so simple.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c36", "label": "Comment 36", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e This is a joke I lost money due to system crash.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c41", "label": "Comment 41", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Too many steps make login frustrating and bad.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c44", "label": "Comment 44", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e It often fails this is disappointing.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c46", "label": "Comment 46", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Password reset is terrible takes too long.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c50", "label": "Comment 50", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The advance notification was excellent and clear.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c51", "label": "Comment 51", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Bad timing they always do it during peak hours.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#93c5fd", "font": {"color": "#000000"}, "id": "Academic", "label": "Academic", "shape": "ellipse", "size": 10, "type": "user_group"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c11", "label": "Comment 11", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Excellent approach to reduce emissions.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c49", "label": "Comment 49", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Works perfectly fine for me.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#93c5fd", "font": {"color": "#000000"}, "id": "Company", "label": "Company", "shape": "ellipse", "size": 10, "type": "user_group"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c14", "label": "Comment 14", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Clearer guidelines are needed it feels confusing.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c18", "label": "Comment 18", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The rules are unrealistic for small firms.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c24", "label": "Comment 24", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The design looks modern and efficient.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c30", "label": "Comment 30", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Excellent upgrade transactions are smoother now.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c37", "label": "Comment 37", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Fast and useful saves a lot of time.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c40", "label": "Comment 40", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The new login is excellent very secure.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c47", "label": "Comment 47", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Great security improvement overall.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#93c5fd", "font": {"color": "#000000"}, "id": "General", "label": "General", "shape": "ellipse", "size": 10, "type": "user_group"}, {"color": "#60a5fa", "font": {"color": "#000000"}, "id": "c22", "label": "Comment 22", "sentiment": "Neutral", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Neutral I haven\u2019t seen much change yet.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Neutral", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c32", "label": "Comment 32", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Neutral works okay most of the time.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#60a5fa", "font": {"color": "#000000"}, "id": "c42", "label": "Comment 42", "sentiment": "Neutral", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Neutral no big difference from before.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Neutral", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c48", "label": "Comment 48", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Not bad but could be simpler.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#60a5fa", "font": {"color": "#000000"}, "id": "c52", "label": "Comment 52", "sentiment": "Neutral", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Neutral downtime didn\u2019t affect me.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Neutral", "type": "comment"}, {"color": "#60a5fa", "font": {"color": "#000000"}, "id": "c10", "label": "Comment 10", "sentiment": "Neutral", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e The new rules are strict but necessary for climate safety.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Neutral", "type": "comment"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c17", "label": "Comment 17", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e This is a good start but needs stronger penalties.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#93c5fd", "font": {"color": "#000000"}, "id": "NGO", "label": "NGO", "shape": "ellipse", "size": 10, "type": "user_group"}, {"color": "#4ade80", "font": {"color": "#000000"}, "id": "c26", "label": "Comment 26", "sentiment": "Positive", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e This will reduce traffic congestion in the city.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Positive", "type": "comment"}, {"color": "#f87171", "font": {"color": "#000000"}, "id": "c38", "label": "Comment 38", "sentiment": "Negative", "shape": "dot", "size": 10, "title": "\u003cb\u003eComment:\u003c/b\u003e Customer support is poor and unhelpful.\u003cbr\u003e\u003cb\u003eSentiment:\u003c/b\u003e Negative", "type": "comment"}]);
+                  edges = new vis.DataSet([{"from": "Proposed Tax Policy", "to": "C1", "width": 1}, {"from": "Proposed Tax Policy", "to": "c0", "width": 1}, {"from": "Proposed Tax Policy", "to": "C2", "width": 1}, {"from": "Proposed Tax Policy", "to": "c1", "width": 1}, {"from": "Proposed Tax Policy", "to": "c2", "width": 1}, {"from": "Proposed Tax Policy", "to": "C3", "width": 1}, {"from": "Proposed Tax Policy", "to": "c3", "width": 1}, {"from": "Proposed Tax Policy", "to": "c4", "width": 1}, {"from": "Proposed Tax Policy", "to": "c5", "width": 1}, {"from": "Proposed Tax Policy", "to": "c6", "width": 1}, {"from": "Proposed Tax Policy", "to": "c7", "width": 1}, {"from": "Proposed Tax Policy", "to": "c8", "width": 1}, {"from": "Proposed Tax Policy", "to": "c9", "width": 1}, {"from": "C1", "to": "Environmental Regulations", "width": 1}, {"from": "C1", "to": "Public Infrastructure Project", "width": 1}, {"from": "C1", "to": "Online Fee and Payment Services", "width": 1}, {"from": "C1", "to": "Login Process", "width": 1}, {"from": "C1", "to": "System Maintenance", "width": 1}, {"from": "SME", "to": "c0", "width": 1}, {"from": "SME", "to": "c4", "width": 1}, {"from": "SME", "to": "c9", "width": 1}, {"from": "SME", "to": "c15", "width": 1}, {"from": "SME", "to": "c20", "width": 1}, {"from": "SME", "to": "c28", "width": 1}, {"from": "SME", "to": "c33", "width": 1}, {"from": "SME", "to": "c39", "width": 1}, {"from": "SME", "to": "c43", "width": 1}, {"from": "SME", "to": "c53", "width": 1}, {"from": "C2", "to": "Environmental Regulations", "width": 1}, {"from": "C2", "to": "Public Infrastructure Project", "width": 1}, {"from": "C2", "to": "Online Fee and Payment Services", "width": 1}, {"from": "C2", "to": "Login Process", "width": 1}, {"from": "C2", "to": "System Maintenance", "width": 1}, {"from": "Lawyer", "to": "c1", "width": 1}, {"from": "Lawyer", "to": "c12", "width": 1}, {"from": "Lawyer", "to": "c16", "width": 1}, {"from": "Lawyer", "to": "c27", "width": 1}, {"from": "Lawyer", "to": "c34", "width": 1}, {"from": "Lawyer", "to": "c45", "width": 1}, {"from": "Lawyer", "to": "c54", "width": 1}, {"from": "Citizen", "to": "c2", "width": 1}, {"from": "Citizen", "to": "c5", "width": 1}, {"from": "Citizen", "to": "c8", "width": 1}, {"from": "Citizen", "to": "c13", "width": 1}, {"from": "Citizen", "to": "c19", "width": 1}, {"from": "Citizen", "to": "c21", "width": 1}, {"from": "Citizen", "to": "c23", "width": 1}, {"from": "Citizen", "to": "c25", "width": 1}, {"from": "Citizen", "to": "c29", "width": 1}, {"from": "Citizen", "to": "c31", "width": 1}, {"from": "Citizen", "to": "c35", "width": 1}, {"from": "Citizen", "to": "c36", "width": 1}, {"from": "Citizen", "to": "c41", "width": 1}, {"from": "Citizen", "to": "c44", "width": 1}, {"from": "Citizen", "to": "c46", "width": 1}, {"from": "Citizen", "to": "c50", "width": 1}, {"from": "Citizen", "to": "c51", "width": 1}, {"from": "C3", "to": "Environmental Regulations", "width": 1}, {"from": "C3", "to": "Public Infrastructure Project", "width": 1}, {"from": "C3", "to": "Online Fee and Payment Services", "width": 1}, {"from": "C3", "to": "Login Process", "width": 1}, {"from": "C3", "to": "System Maintenance", "width": 1}, {"from": "Academic", "to": "c3", "width": 1}, {"from": "Academic", "to": "c11", "width": 1}, {"from": "Academic", "to": "c49", "width": 1}, {"from": "Company", "to": "c6", "width": 1}, {"from": "Company", "to": "c14", "width": 1}, {"from": "Company", "to": "c18", "width": 1}, {"from": "Company", "to": "c24", "width": 1}, {"from": "Company", "to": "c30", "width": 1}, {"from": "Company", "to": "c37", "width": 1}, {"from": "Company", "to": "c40", "width": 1}, {"from": "Company", "to": "c47", "width": 1}, {"from": "General", "to": "c7", "width": 1}, {"from": "General", "to": "c22", "width": 1}, {"from": "General", "to": "c32", "width": 1}, {"from": "General", "to": "c42", "width": 1}, {"from": "General", "to": "c48", "width": 1}, {"from": "General", "to": "c52", "width": 1}, {"from": "Environmental Regulations", "to": "c10", "width": 1}, {"from": "Environmental Regulations", "to": "c11", "width": 1}, {"from": "Environmental Regulations", "to": "c12", "width": 1}, {"from": "Environmental Regulations", "to": "c13", "width": 1}, {"from": "Environmental Regulations", "to": "c14", "width": 1}, {"from": "Environmental Regulations", "to": "c15", "width": 1}, {"from": "Environmental Regulations", "to": "c16", "width": 1}, {"from": "Environmental Regulations", "to": "c17", "width": 1}, {"from": "Environmental Regulations", "to": "c18", "width": 1}, {"from": "Environmental Regulations", "to": "c19", "width": 1}, {"from": "NGO", "to": "c10", "width": 1}, {"from": "NGO", "to": "c17", "width": 1}, {"from": "NGO", "to": "c26", "width": 1}, {"from": "NGO", "to": "c38", "width": 1}, {"from": "Public Infrastructure Project", "to": "c20", "width": 1}, {"from": "Public Infrastructure Project", "to": "c21", "width": 1}, {"from": "Public Infrastructure Project", "to": "c22", "width": 1}, {"from": "Public Infrastructure Project", "to": "c23", "width": 1}, {"from": "Public Infrastructure Project", "to": "c24", "width": 1}, {"from": "Public Infrastructure Project", "to": "c25", "width": 1}, {"from": "Public Infrastructure Project", "to": "c26", "width": 1}, {"from": "Public Infrastructure Project", "to": "c27", "width": 1}, {"from": "Public Infrastructure Project", "to": "c28", "width": 1}, {"from": "Public Infrastructure Project", "to": "c29", "width": 1}, {"from": "Online Fee and Payment Services", "to": "c30", "width": 1}, {"from": "Online Fee and Payment Services", "to": "c31", "width": 1}, {"from": "Online Fee and Payment Services", "to": "c32", "width": 1}, {"from": "Online Fee and Payment Services", "to": "c33", "width": 1}, {"from": "Online Fee and Payment Services", "to": "c34", "width": 1}, {"from": "Online Fee and Payment Services", "to": "c35", "width": 1}, {"from": "Online Fee and Payment Services", "to": "c36", "width": 1}, {"from": "Online Fee and Payment Services", "to": "c37", "width": 1}, {"from": "Online Fee and Payment Services", "to": "c38", "width": 1}, {"from": "Online Fee and Payment Services", "to": "c39", "width": 1}, {"from": "Login Process", "to": "c40", "width": 1}, {"from": "Login Process", "to": "c41", "width": 1}, {"from": "Login Process", "to": "c42", "width": 1}, {"from": "Login Process", "to": "c43", "width": 1}, {"from": "Login Process", "to": "c44", "width": 1}, {"from": "Login Process", "to": "c45", "width": 1}, {"from": "Login Process", "to": "c46", "width": 1}, {"from": "Login Process", "to": "c47", "width": 1}, {"from": "Login Process", "to": "c48", "width": 1}, {"from": "Login Process", "to": "c49", "width": 1}, {"from": "System Maintenance", "to": "c50", "width": 1}, {"from": "System Maintenance", "to": "c51", "width": 1}, {"from": "System Maintenance", "to": "c52", "width": 1}, {"from": "System Maintenance", "to": "c53", "width": 1}, {"from": "System Maintenance", "to": "c54", "width": 1}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": true,
+        "forceAtlas2Based": {
+            "avoidOverlap": 0,
+            "centralGravity": 0.01,
+            "damping": 0.4,
+            "gravitationalConstant": -50,
+            "springConstant": 0.08,
+            "springLength": 100
+        },
+        "solver": "forceAtlas2Based",
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>
